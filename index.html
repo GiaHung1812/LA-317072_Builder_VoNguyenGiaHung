@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Car Match — Bãi Đỗ Xe Sân Thượng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <!-- Thanh Biển Báo Bãi Đỗ Xe -->
+    <header class="console-header">
+      <div class="hud-brand">
+        <div id="parkingSign" class="status-lamp vacant" title="Bãi khay còn trống">
+          <span class="lamp-code">P</span>
+          <span class="lamp-sub">TRỐNG</span>
+        </div>
+        <div class="level-meta">
+          <div class="meta-top-row">
+            <span class="brand-kicker">BÃI ĐỖ XE SÂN THƯỢNG · 24H</span>
+            <span id="comboBadge" class="combo-pill hidden">COMBO ×2</span>
+          </div>
+          <div id="levelTitle" class="level-title">Màn 1 · Khởi Động</div>
+          <div class="progress-row">
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="carsLeftBadge" class="telemetry-text">6/6 XE</span>
+            <span class="sep">·</span>
+            <span id="movesBadge" class="telemetry-text">0 BƯỚC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="utility-actions">
+        <button id="btnMute" class="util-btn" title="Bật/Tắt nhạc & âm thanh" aria-label="Bật tắt âm thanh">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="btnToggleDev" class="util-btn solver-btn" title="Mở công cụ kiểm màn & Solver">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span>Solver</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dãy Chọn Tầng Thang Máy T1–T5 -->
+    <nav id="levelSelectBar" class="elevator-strip" aria-label="Chọn tầng bãi đỗ"></nav>
+
+    <!-- Sân Đỗ Xe Chính -->
+    <section class="stage-frame">
+      <canvas id="gameCanvas" aria-label="Bàn chơi Car Match"></canvas>
+
+      <!-- Màn Hình Mở Đầu -->
+      <div id="titleOverlay" class="title-overlay" role="dialog" aria-modal="true" aria-label="Bắt đầu Car Match">
+        <div class="title-card">
+          <div class="title-stamp">★ BÃI ĐỖ XE SÂN THƯỢNG · 24H ★</div>
+          <h1 class="game-logo">
+            <span class="logo-car">CAR</span><span class="logo-match">MATCH</span>
+          </h1>
+          <div class="logo-sub">GIẢI CỨU BÃI XE SÂN THƯỢNG</div>
+          <div class="title-divider"></div>
+          <div class="title-chips">
+            <span class="chip">5 TẦNG T1–T5</span>
+            <span class="chip">KHAY 7 Ô</span>
+            <span class="chip">TỰ KIỂM SOLVER</span>
+          </div>
+          <button id="btnStartGame" class="start-cta">
+            <span>BẮT ĐẦU CHƠI</span>
+            <span class="cta-arrow">▶</span>
+          </button>
+          <p class="title-footnote">Chạm xe có làn thoáng để ra đường viền · Ghép 3 xe cùng màu trên khay</p>
+        </div>
+      </div>
+
+      <!-- Vé Giữ Xe Thắng / Thua -->
+      <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <div class="ticket-card">
+          <div class="ticket-top">
+            <div id="modalBadge" class="modal-badge win">HOÀN THÀNH</div>
+            <div id="modalStars" class="modal-stars hidden"></div>
+            <h2 id="modalTitle">Màn 1</h2>
+            <p id="modalDesc"></p>
+          </div>
+          <div class="ticket-perforation" aria-hidden="true"></div>
+          <div class="ticket-bottom">
+            <div id="modalStats" class="telemetry-grid"></div>
+            <div class="modal-actions">
+              <button id="btnModalRestart" class="dock-btn neutral">Chơi lại</button>
+              <button id="btnModalNext" class="dock-btn primary">Tầng tiếp →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thanh Điều Khiển Phía Dưới (Gọn 2 Nút Đầm Tay) -->
+    <footer class="action-dock" aria-label="Điều khiển nhanh">
+      <button id="btnHint" class="dock-btn hint" title="Gợi ý nước đi tối ưu từ Solver (Phím H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+        </svg>
+        <span class="dock-label">Gợi ý nước đi</span>
+        <span class="dock-key">H</span>
+      </button>
+
+      <button id="btnRestart" class="dock-btn restart" title="Chơi lại tầng hiện tại (Phím R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span class="dock-label">Chơi lại tầng</span>
+        <span class="dock-key">R</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Bảng Công Cụ Kiểm Màn & Solver -->
+  <div id="devBackdrop" class="dev-backdrop hidden">
+    <section class="dev-drawer" role="dialog" aria-modal="true" aria-label="Công cụ kiểm màn & Solver">
+      <div class="dev-header">
+        <div>
+          <div class="dev-kicker">CÔNG CỤ KIỂM CHỨNG MÀN CHƠI</div>
+          <h3>Validator &amp; State-Space Solver</h3>
+        </div>
+        <button id="btnCloseDev" class="util-btn">Đóng</button>
+      </div>
+      <div class="dev-actions">
+        <button id="btnAnalyzeCurrent" class="dock-btn primary compact">Kiểm tra Màn hiện tại</button>
+        <button id="btnAnalyzeAll" class="dock-btn neutral compact">Kiểm tra cả 5 màn</button>
+      </div>
+      <div id="solverOutput"></div>
+
+      <div class="custom-level-box">
+        <label for="customLevelInput">Thử Data-Driven — Dán JSON Màn 6 (0 sửa code):</label>
+        <textarea id="customLevelInput" spellcheck="false"></textarea>
+        <div class="dev-actions">
+          <button id="btnTestCustomLevel" class="dock-btn neutral compact">Kiểm chứng bằng Solver</button>
+          <button id="btnPlayCustomLevel" class="dock-btn primary compact">Nạp &amp; Chơi ngay</button>
+        </div>
+        <div id="customLevelStatus" class="custom-status"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/game/main.js"></script>
+</body>
+</html>
