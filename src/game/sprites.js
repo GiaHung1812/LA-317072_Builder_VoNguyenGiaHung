@@ -3,7 +3,7 @@
  * Sprites live in ./assets/sprites/ and are pre-oriented facing +X (RIGHT).
  */
 
-const COLORS = ['red', 'blue', 'yellow', 'green', 'purple', 'orange'];
+const COLORS = ['red', 'blue', 'yellow', 'green', 'purple', 'orange', 'cyan'];
 
 const spriteCache = new Map();
 
@@ -29,6 +29,7 @@ export async function loadAllSprites() {
   const jobs = [
     loadImage('car_mystery', './assets/sprites/car_mystery.png'),
     loadImage('prop_barrier', './assets/sprites/prop_barrier.png'),
+    loadImage('prop_tunnel', './assets/sprites/prop_tunnel.png'),
   ];
 
   for (const color of COLORS) {
@@ -53,4 +54,11 @@ export function getVehicleSprite(color, isMystery) {
  */
 export function getBarrierSprite() {
   return spriteCache.get('prop_barrier') || null;
+}
+
+/**
+ * Returns the loaded HTMLImageElement for the concrete/steel garage tunnel sprite.
+ */
+export function getTunnelSprite() {
+  return spriteCache.get('prop_tunnel') || null;
 }
