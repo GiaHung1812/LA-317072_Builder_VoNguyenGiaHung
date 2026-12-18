@@ -1,88 +1,562 @@
 {
-  "version": 1,
-  "gameTitle": "Car Match — Traffic Puzzle",
+  "version": 5,
+  "gameTitle": "Car Match",
   "defaultTraySize": 7,
   "levels": [
     {
       "id": 1,
-      "name": "Màn 1 · Khởi Động",
-      "concept": "Luật cơ bản: chạm xe thông thoáng, ghép 3 xe cùng màu",
-      "hint": "Chạm vào các xe có lối thoáng phía trước để đưa vào khay. Đủ 3 xe cùng màu sẽ tự ghép!",
-      "rows": 6,
-      "cols": 6,
+      "name": "Màn 1",
+      "concept": "3 rãnh chữ U khởi động (toàn bộ hướng xuống)",
+      "hint": "Chạm vào xe sáng rõ để đưa xuống khay chờ.",
+      "rows": 5,
+      "cols": 5,
       "traySize": 7,
-      "obstacles": [],
+      "obstacles": [
+        {
+          "id": "o1",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "o2",
+          "row": 0,
+          "col": 1
+        },
+        {
+          "id": "o3",
+          "row": 0,
+          "col": 2
+        },
+        {
+          "id": "o4",
+          "row": 0,
+          "col": 3
+        },
+        {
+          "id": "o5",
+          "row": 0,
+          "col": 4
+        },
+        {
+          "id": "o6",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "o7",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "o8",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "o9",
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": "o10",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "o11",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "o12",
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": "o13",
+          "row": 4,
+          "col": 3
+        }
+      ],
       "tunnels": [],
       "cars": [
-        { "id": "c1", "row": 0, "col": 1, "dir": "U", "length": 2, "color": "red" },
-        { "id": "c2", "row": 0, "col": 4, "dir": "U", "length": 2, "color": "blue" },
-        { "id": "c3", "row": 2, "col": 0, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c4", "row": 2, "col": 4, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c5", "row": 4, "col": 1, "dir": "D", "length": 2, "color": "red" },
-        { "id": "c6", "row": 4, "col": 4, "dir": "D", "length": 2, "color": "blue" }
+        {
+          "id": "c1",
+          "row": 2,
+          "col": 0,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c2",
+          "row": 3,
+          "col": 0,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c3",
+          "row": 4,
+          "col": 0,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c4",
+          "row": 2,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c5",
+          "row": 3,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c6",
+          "row": 4,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c7",
+          "row": 2,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c8",
+          "row": 3,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c9",
+          "row": 4,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        }
       ]
     },
     {
       "id": 2,
-      "name": "Màn 2 · Mở Lối Thoát",
-      "concept": "Thứ tự rút xe: giải phóng xe chắn bên ngoài trước",
-      "hint": "Xe bị chắn phía trước sẽ không ra được. Hãy rút các xe chắn vòng ngoài trước!",
-      "rows": 6,
+      "name": "Màn 2",
+      "concept": "Mê cung đảo vỉa hè (lái vòng quanh cột để thoát)",
+      "hint": "Xe sẽ tự luồn qua các ô trống quanh đảo vỉa hè để ra đường.",
+      "rows": 5,
       "cols": 6,
       "traySize": 7,
-      "obstacles": [],
+      "obstacles": [
+        {
+          "id": "o1",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "o2",
+          "row": 0,
+          "col": 5
+        },
+        {
+          "id": "o3",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "o4",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "o5",
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": "o6",
+          "row": 4,
+          "col": 4
+        }
+      ],
       "tunnels": [],
       "cars": [
-        { "id": "c1", "row": 0, "col": 1, "dir": "L", "length": 2, "color": "blue" },
-        { "id": "c2", "row": 0, "col": 3, "dir": "R", "length": 2, "color": "red" },
-        { "id": "c3", "row": 1, "col": 1, "dir": "U", "length": 2, "color": "red" },
-        { "id": "c4", "row": 1, "col": 4, "dir": "U", "length": 2, "color": "yellow" },
-        { "id": "c5", "row": 2, "col": 2, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c6", "row": 3, "col": 0, "dir": "L", "length": 2, "color": "yellow" },
-        { "id": "c7", "row": 3, "col": 2, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c8", "row": 3, "col": 4, "dir": "D", "length": 2, "color": "blue" },
-        { "id": "c9", "row": 5, "col": 2, "dir": "R", "length": 2, "color": "yellow" }
+        {
+          "id": "c1",
+          "row": 0,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c2",
+          "row": 0,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c3",
+          "row": 1,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c4",
+          "row": 1,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c5",
+          "row": 1,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c6",
+          "row": 1,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c7",
+          "row": 3,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c8",
+          "row": 3,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c9",
+          "row": 3,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c10",
+          "row": 3,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c11",
+          "row": 4,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c12",
+          "row": 4,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        }
       ]
     },
     {
       "id": 3,
-      "name": "Màn 3 · Áp Lực Khay 7 Ô",
-      "concept": "4 màu + cột bê tông chắn: bắt đầu quản lý khay 7 ô để không tràn màu lẻ",
-      "hint": "Có 4 màu cùng cột chắn cố định — đừng rút bừa màu lẻ, hãy ưu tiên mở đủ bộ 3!",
+      "name": "Màn 3",
+      "concept": "Mê cung 5 màu + nút thắt cửa dưới",
+      "hint": "Mở các xe chắn ở khe dưới để giải tỏa xe bị kẹt bên trong.",
       "rows": 6,
-      "cols": 6,
+      "cols": 7,
       "traySize": 7,
       "obstacles": [
-        { "id": "o1", "row": 2, "col": 2 },
-        { "id": "o2", "row": 3, "col": 3 }
+        {
+          "id": "o1",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "o2",
+          "row": 0,
+          "col": 1
+        },
+        {
+          "id": "o3",
+          "row": 0,
+          "col": 3
+        },
+        {
+          "id": "o4",
+          "row": 0,
+          "col": 5
+        },
+        {
+          "id": "o5",
+          "row": 0,
+          "col": 6
+        },
+        {
+          "id": "o6",
+          "row": 3,
+          "col": 0
+        },
+        {
+          "id": "o7",
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": "o8",
+          "row": 3,
+          "col": 4
+        },
+        {
+          "id": "o9",
+          "row": 3,
+          "col": 6
+        },
+        {
+          "id": "o10",
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": "o11",
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": "o12",
+          "row": 5,
+          "col": 5
+        }
       ],
       "tunnels": [],
       "cars": [
-        { "id": "c1",  "row": 0, "col": 0, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c2",  "row": 0, "col": 2, "dir": "R", "length": 2, "color": "green" },
-        { "id": "c3",  "row": 0, "col": 4, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c4",  "row": 1, "col": 0, "dir": "U", "length": 2, "color": "blue" },
-        { "id": "c5",  "row": 3, "col": 0, "dir": "D", "length": 2, "color": "yellow" },
-        { "id": "c6",  "row": 1, "col": 5, "dir": "U", "length": 2, "color": "yellow" },
-        { "id": "c7",  "row": 3, "col": 5, "dir": "D", "length": 2, "color": "green" },
-        { "id": "c8",  "row": 1, "col": 1, "dir": "L", "length": 2, "color": "green" },
-        { "id": "c9",  "row": 1, "col": 3, "dir": "R", "length": 2, "color": "yellow" },
-        { "id": "c10", "row": 2, "col": 3, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c11", "row": 3, "col": 1, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c12", "row": 5, "col": 3, "dir": "R", "length": 2, "color": "red" }
+        {
+          "id": "c1",
+          "row": 1,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c2",
+          "row": 1,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c3",
+          "row": 1,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c4",
+          "row": 1,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c5",
+          "row": 2,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c6",
+          "row": 2,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c7",
+          "row": 2,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c8",
+          "row": 3,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c9",
+          "row": 4,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c10",
+          "row": 4,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c11",
+          "row": 4,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c12",
+          "row": 4,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c13",
+          "row": 4,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c14",
+          "row": 5,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c15",
+          "row": 5,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        }
       ]
     },
     {
       "id": 4,
-      "name": "Màn 4 · Hầm Ngầm Sinh Xe",
-      "concept": "Cơ chế mới: Hầm sinh xe (Tunnel) tự đẩy xe mới ra khi lối trước trống",
-      "hint": "Cửa hầm hiển thị số xe còn chờ bên trong. Giải phóng xe trước cửa hầm để gọi xe mới ra!",
-      "rows": 7,
+      "name": "Màn 4",
+      "concept": "2 hầm trên đỉnh + đảo vỉa hè chữ thập",
+      "hint": "Mở thông đường quanh các đảo vỉa hè để đón xe từ 2 hầm.",
+      "rows": 6,
       "cols": 7,
       "traySize": 7,
       "obstacles": [
-        { "id": "o1", "row": 3, "col": 4 },
-        { "id": "o2", "row": 2, "col": 1 }
+        {
+          "id": "o1",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "o2",
+          "row": 0,
+          "col": 1
+        },
+        {
+          "id": "o3",
+          "row": 0,
+          "col": 3
+        },
+        {
+          "id": "o4",
+          "row": 0,
+          "col": 5
+        },
+        {
+          "id": "o5",
+          "row": 0,
+          "col": 6
+        },
+        {
+          "id": "o6",
+          "row": 2,
+          "col": 0
+        },
+        {
+          "id": "o7",
+          "row": 2,
+          "col": 6
+        },
+        {
+          "id": "o8",
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": "o9",
+          "row": 3,
+          "col": 4
+        },
+        {
+          "id": "o10",
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": "o11",
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": "o12",
+          "row": 5,
+          "col": 5
+        }
       ],
       "tunnels": [
         {
@@ -91,87 +565,411 @@
           "col": 2,
           "dir": "D",
           "queue": [
-            { "color": "blue", "length": 2 },
-            { "color": "yellow", "length": 2 }
+            {
+              "color": "yellow",
+              "length": 1
+            },
+            {
+              "color": "blue",
+              "length": 1
+            },
+            {
+              "color": "purple",
+              "length": 1
+            }
           ]
         },
         {
           "id": "t2",
-          "row": 4,
-          "col": 0,
-          "dir": "R",
+          "row": 0,
+          "col": 4,
+          "dir": "D",
           "queue": [
-            { "color": "green", "length": 2 },
-            { "color": "red", "length": 2 }
+            {
+              "color": "green",
+              "length": 1
+            },
+            {
+              "color": "red",
+              "length": 1
+            },
+            {
+              "color": "yellow",
+              "length": 1
+            }
           ]
         }
       ],
       "cars": [
-        { "id": "c1",  "row": 1, "col": 2, "dir": "D", "length": 2, "color": "blue" },
-        { "id": "c2",  "row": 4, "col": 1, "dir": "R", "length": 2, "color": "yellow" },
-        { "id": "c3",  "row": 4, "col": 3, "dir": "R", "length": 2, "color": "red" },
-        { "id": "c4",  "row": 4, "col": 5, "dir": "D", "length": 2, "color": "green" },
-        { "id": "c5",  "row": 0, "col": 0, "dir": "L", "length": 2, "color": "purple" },
-        { "id": "c6",  "row": 1, "col": 0, "dir": "U", "length": 2, "color": "purple" },
-        { "id": "c7",  "row": 0, "col": 3, "dir": "R", "length": 2, "color": "yellow" },
-        { "id": "c8",  "row": 0, "col": 5, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c9",  "row": 1, "col": 3, "dir": "R", "length": 2, "color": "green" },
-        { "id": "c10", "row": 5, "col": 2, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c11", "row": 6, "col": 3, "dir": "R", "length": 2, "color": "purple" }
+        {
+          "id": "c1",
+          "row": 1,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c2",
+          "row": 1,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c3",
+          "row": 2,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c4",
+          "row": 2,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c5",
+          "row": 2,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c6",
+          "row": 3,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c7",
+          "row": 4,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c8",
+          "row": 4,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c9",
+          "row": 4,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c10",
+          "row": 4,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c11",
+          "row": 4,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c12",
+          "row": 5,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        }
       ]
     },
     {
       "id": 5,
-      "name": "Màn 5 · Bãi Xe Mù Sương",
-      "concept": "Tổng hợp: Xe Ẩn Màu '?' + 2 Hầm sinh xe + 6 màu căng khay 7 ô",
-      "hint": "Xe '?' sẽ tự lộ màu ngay khi thông đường phía trước. Mở thông tin trước khi rút cạn khay!",
-      "rows": 7,
+      "name": "Màn 5",
+      "concept": "Motip chuẩn 4 hầm + đảo vỉa hè + xe ẩn màu '?'",
+      "hint": "Tất cả xe hướng xuống — mở các xe sáng rõ để thông đường cho xe phía sau.",
+      "rows": 6,
       "cols": 7,
       "traySize": 7,
       "obstacles": [
-        { "id": "o1", "row": 2, "col": 2 },
-        { "id": "o2", "row": 4, "col": 4 }
+        {
+          "id": "o1",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "o2",
+          "row": 0,
+          "col": 1
+        },
+        {
+          "id": "o3",
+          "row": 0,
+          "col": 3
+        },
+        {
+          "id": "o4",
+          "row": 0,
+          "col": 5
+        },
+        {
+          "id": "o5",
+          "row": 0,
+          "col": 6
+        },
+        {
+          "id": "o6",
+          "row": 2,
+          "col": 0
+        },
+        {
+          "id": "o7",
+          "row": 2,
+          "col": 6
+        },
+        {
+          "id": "o8",
+          "row": 3,
+          "col": 0
+        },
+        {
+          "id": "o9",
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": "o10",
+          "row": 3,
+          "col": 4
+        },
+        {
+          "id": "o11",
+          "row": 3,
+          "col": 6
+        },
+        {
+          "id": "o12",
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": "o13",
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": "o14",
+          "row": 5,
+          "col": 5
+        }
       ],
       "tunnels": [
         {
           "id": "t1",
           "row": 0,
-          "col": 3,
+          "col": 2,
           "dir": "D",
           "queue": [
-            { "color": "orange", "length": 2 },
-            { "color": "purple", "length": 2 }
+            {
+              "color": "orange",
+              "length": 1
+            },
+            {
+              "color": "purple",
+              "length": 1
+            },
+            {
+              "color": "yellow",
+              "length": 1
+            }
           ]
         },
         {
           "id": "t2",
-          "row": 3,
-          "col": 0,
-          "dir": "R",
+          "row": 0,
+          "col": 4,
+          "dir": "D",
           "queue": [
-            { "color": "yellow", "length": 2 },
-            { "color": "red", "length": 2 }
+            {
+              "color": "green",
+              "length": 1
+            },
+            {
+              "color": "blue",
+              "length": 1
+            },
+            {
+              "color": "red",
+              "length": 1
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "row": 4,
+          "col": 2,
+          "dir": "D",
+          "queue": [
+            {
+              "color": "red",
+              "length": 1
+            },
+            {
+              "color": "orange",
+              "length": 1
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "row": 4,
+          "col": 4,
+          "dir": "D",
+          "queue": [
+            {
+              "color": "blue",
+              "length": 1
+            },
+            {
+              "color": "yellow",
+              "length": 1
+            }
           ]
         }
       ],
       "cars": [
-        { "id": "c1",  "row": 0, "col": 0, "dir": "L", "length": 2, "color": "red" },
-        { "id": "c2",  "row": 0, "col": 5, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c3",  "row": 1, "col": 0, "dir": "U", "length": 2, "color": "yellow" },
-        { "id": "c4",  "row": 1, "col": 1, "dir": "L", "length": 2, "color": "green",  "mystery": true },
-        { "id": "c5",  "row": 1, "col": 3, "dir": "D", "length": 2, "color": "purple" },
-        { "id": "c6",  "row": 1, "col": 4, "dir": "R", "length": 2, "color": "orange", "mystery": true },
-        { "id": "c7",  "row": 1, "col": 6, "dir": "U", "length": 2, "color": "green" },
-        { "id": "c8",  "row": 2, "col": 4, "dir": "R", "length": 2, "color": "red",    "mystery": true },
-        { "id": "c9",  "row": 3, "col": 1, "dir": "R", "length": 2, "color": "blue" },
-        { "id": "c10", "row": 3, "col": 3, "dir": "R", "length": 2, "color": "orange" },
-        { "id": "c11", "row": 3, "col": 5, "dir": "R", "length": 2, "color": "red" },
-        { "id": "c12", "row": 4, "col": 0, "dir": "D", "length": 2, "color": "purple" },
-        { "id": "c13", "row": 4, "col": 1, "dir": "L", "length": 2, "color": "red",    "mystery": true },
-        { "id": "c14", "row": 4, "col": 5, "dir": "R", "length": 2, "color": "yellow" },
-        { "id": "c15", "row": 5, "col": 1, "dir": "L", "length": 2, "color": "blue",   "mystery": true },
-        { "id": "c16", "row": 6, "col": 0, "dir": "L", "length": 2, "color": "green" },
-        { "id": "c17", "row": 6, "col": 5, "dir": "R", "length": 2, "color": "red" }
+        {
+          "id": "c1",
+          "row": 1,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "blue"
+        },
+        {
+          "id": "c2",
+          "row": 1,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "purple"
+        },
+        {
+          "id": "c3",
+          "row": 2,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "orange"
+        },
+        {
+          "id": "c4",
+          "row": 2,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green",
+          "mystery": true
+        },
+        {
+          "id": "c5",
+          "row": 2,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "purple",
+          "mystery": true
+        },
+        {
+          "id": "c6",
+          "row": 2,
+          "col": 4,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c7",
+          "row": 2,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c8",
+          "row": 3,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "red",
+          "mystery": true
+        },
+        {
+          "id": "c9",
+          "row": 4,
+          "col": 1,
+          "dir": "D",
+          "length": 1,
+          "color": "yellow"
+        },
+        {
+          "id": "c10",
+          "row": 4,
+          "col": 3,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c11",
+          "row": 4,
+          "col": 5,
+          "dir": "D",
+          "length": 1,
+          "color": "red"
+        },
+        {
+          "id": "c12",
+          "row": 5,
+          "col": 0,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c13",
+          "row": 5,
+          "col": 2,
+          "dir": "D",
+          "length": 1,
+          "color": "green"
+        },
+        {
+          "id": "c14",
+          "row": 5,
+          "col": 6,
+          "dir": "D",
+          "length": 1,
+          "color": "red",
+          "mystery": true
+        }
       ]
     }
   ]

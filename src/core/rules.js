@@ -103,7 +103,10 @@ export function buildOccupancyGrid(state) {
 }
 
 /**
- * Checks whether a car has a completely unobstructed straight path to the board edge.
+ * Checks whether a car can exit to the board edge.
+ * - For 1x1 cars facing DOWN ('D'): finds the shortest unobstructed 4-way BFS path
+ *   through empty cells around obstacles/cars to the bottom road (row === rows - 1).
+ * - For multi-cell or U/L/R cars: performs a straight-line raycast along car.dir.
  */
 export function checkCarPath(state, carId, precomputedGrid = null) {
   const car = state.cars.find((c) => c.id === carId && !c.removed);
@@ -112,6 +115,110 @@ export function checkCarPath(state, carId, precomputedGrid = null) {
   }
 
   const grid = precomputedGrid || buildOccupancyGrid(state);
+
+  if ((car.length || 2) === 1 && car.dir === 'D') {
+    const startR = car.row;
+    const startC = car.col;
+
+    if (startR === state.rows - 1) {
+      return {
+        canExit: true,
+        stepsToEdge: 0,
+        exitEdgeCell: { row: state.rows, col: startC },
+        exitPath: [{ row: startR, col: startC }],
+      };
+    }
+
+    const totalCells = state.rows * state.cols;
+    const visited = new Uint8Array(totalCells);
+    const parent = new Int32Array(totalCells).fill(-1);
+    const queue = [];
+    const startKey = startR * state.cols + startC;
+    visited[startKey] = 1;
+    queue.push(startKey);
+
+    // Prefer moving downward first, then left/right, then up
+    const dirs = [
+      [1, 0],
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+    ];
+
+    let head = 0;
+    let foundKey = -1;
+    let bestBlocker = null;
+    let bestBlockerRow = -1;
+
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const r = Math.floor(cur / state.cols);
+      const c = cur % state.cols;
+
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) continue;
+
+        const occ = grid[nr][nc];
+        if (occ) {
+          // Track lowest/closest blocker for visual bump feedback
+          if (nr > bestBlockerRow) {
+            bestBlockerRow = nr;
+            bestBlocker = { row: nr, col: nc, type: occ.type, id: occ.id };
+          }
+          continue;
+        }
+
+        const nKey = nr * state.cols + nc;
+        if (visited[nKey]) continue;
+        visited[nKey] = 1;
+        parent[nKey] = cur;
+
+        if (nr === state.rows - 1) {
+          foundKey = nKey;
+          break;
+        }
+        queue.push(nKey);
+      }
+      if (foundKey !== -1) break;
+    }
+
+    if (foundKey !== -1) {
+      const exitPath = [];
+      let trace = foundKey;
+      while (trace !== -1) {
+        exitPath.push({
+          row: Math.floor(trace / state.cols),
+          col: trace % state.cols,
+        });
+        trace = parent[trace];
+      }
+      exitPath.reverse();
+      const last = exitPath[exitPath.length - 1];
+      return {
+        canExit: true,
+        stepsToEdge: exitPath.length - 1,
+        exitEdgeCell: { row: state.rows, col: last.col },
+        exitPath,
+      };
+    }
+
+    // Prefer direct front blocker if occupied
+    if (startR + 1 < state.rows && grid[startR + 1][startC]) {
+      const frontOcc = grid[startR + 1][startC];
+      bestBlocker = { row: startR + 1, col: startC, type: frontOcc.type, id: frontOcc.id };
+    }
+
+    return {
+      canExit: false,
+      stepsBeforeBlock: 0,
+      blockedAt: bestBlocker ? { row: bestBlocker.row, col: bestBlocker.col } : null,
+      blockerType: bestBlocker ? bestBlocker.type : null,
+      blockerId: bestBlocker ? bestBlocker.id : null,
+    };
+  }
+
   const vec = DIR_VECTORS[car.dir];
   const front = getCarFrontCell(car);
 
