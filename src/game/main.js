@@ -12,11 +12,7 @@ import {
   countTotalCarsInLevel,
   createLevelState,
 } from '../core/rules.js';
-import {
-  analyzeLevel,
-  solveLevel,
-} from '../core/solver.js';
-import { sound } from './audio.js';
+import { analyzeLevel } from '../core/solver.js';
 import {
   computeLayout,
   getCarRect,
@@ -27,31 +23,61 @@ import { loadAllSprites } from './sprites.js';
 const SAMPLE_LEVEL_6_JSON = JSON.stringify(
   {
     id: 6,
-    name: 'Màn 6 · Demo Thêm Màn Không Sửa Code',
-    concept: 'Màn nạp trực tiếp từ JSON để kiểm chứng Data-Driven + Solver',
-    hint: 'Thêm màn mới chỉ bằng JSON — không cần sửa 1 dòng code.',
+    name: 'Màn 6',
+    concept: 'Màn nạp trực tiếp từ JSON (toàn bộ xe hướng xuống + mê cung đảo vỉa hè)',
+    hint: 'Thêm màn mới chỉ bằng JSON — không cần sửa code.',
     rows: 6,
-    cols: 6,
+    cols: 7,
     traySize: 7,
-    obstacles: [{ id: 'o1', row: 2, col: 2 }],
+    obstacles: [
+      { id: 'o1', row: 0, col: 0 },
+      { id: 'o2', row: 0, col: 1 },
+      { id: 'o3', row: 0, col: 3 },
+      { id: 'o4', row: 0, col: 5 },
+      { id: 'o5', row: 0, col: 6 },
+      { id: 'o6', row: 3, col: 2 },
+      { id: 'o7', row: 3, col: 4 },
+      { id: 'o8', row: 5, col: 1 },
+      { id: 'o9', row: 5, col: 3 },
+      { id: 'o10', row: 5, col: 5 },
+    ],
     tunnels: [
       {
         id: 't1',
         row: 0,
-        col: 3,
+        col: 2,
         dir: 'D',
-        queue: [{ color: 'purple', length: 2 }],
+        queue: [
+          { color: 'orange', length: 1 },
+          { color: 'purple', length: 1 },
+        ],
+      },
+      {
+        id: 't2',
+        row: 0,
+        col: 4,
+        dir: 'D',
+        queue: [
+          { color: 'yellow', length: 1 },
+          { color: 'green', length: 1 },
+        ],
       },
     ],
     cars: [
-      { id: 'c1', row: 0, col: 0, dir: 'L', length: 2, color: 'red' },
-      { id: 'c2', row: 1, col: 0, dir: 'U', length: 2, color: 'blue', mystery: true },
-      { id: 'c3', row: 1, col: 3, dir: 'D', length: 2, color: 'purple' },
-      { id: 'c4', row: 0, col: 4, dir: 'R', length: 2, color: 'blue' },
-      { id: 'c5', row: 2, col: 4, dir: 'R', length: 2, color: 'red' },
-      { id: 'c6', row: 3, col: 1, dir: 'L', length: 2, color: 'purple', mystery: true },
-      { id: 'c7', row: 4, col: 0, dir: 'L', length: 2, color: 'blue' },
-      { id: 'c8', row: 5, col: 2, dir: 'R', length: 2, color: 'red' },
+      { id: 'c1',  row: 1, col: 1, dir: 'D', length: 1, color: 'red' },
+      { id: 'c2',  row: 1, col: 5, dir: 'D', length: 1, color: 'blue' },
+      { id: 'c3',  row: 2, col: 1, dir: 'D', length: 1, color: 'orange' },
+      { id: 'c4',  row: 2, col: 2, dir: 'D', length: 1, color: 'purple', mystery: true },
+      { id: 'c5',  row: 2, col: 3, dir: 'D', length: 1, color: 'green' },
+      { id: 'c6',  row: 2, col: 4, dir: 'D', length: 1, color: 'yellow' },
+      { id: 'c7',  row: 2, col: 5, dir: 'D', length: 1, color: 'red' },
+      { id: 'c8',  row: 3, col: 3, dir: 'D', length: 1, color: 'blue' },
+      { id: 'c9',  row: 4, col: 1, dir: 'D', length: 1, color: 'green' },
+      { id: 'c10', row: 4, col: 2, dir: 'D', length: 1, color: 'yellow' },
+      { id: 'c11', row: 4, col: 3, dir: 'D', length: 1, color: 'orange', mystery: true },
+      { id: 'c12', row: 4, col: 4, dir: 'D', length: 1, color: 'purple' },
+      { id: 'c13', row: 5, col: 2, dir: 'D', length: 1, color: 'red' },
+      { id: 'c14', row: 5, col: 4, dir: 'D', length: 1, color: 'blue' },
     ],
   },
   null,
@@ -63,16 +89,11 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const levelSelectBar = document.getElementById('levelSelectBar');
 const levelTitleEl = document.getElementById('levelTitle');
-const parkingSignEl = document.getElementById('parkingSign');
-const progressFillEl = document.getElementById('progressFill');
 const carsLeftBadgeEl = document.getElementById('carsLeftBadge');
-const movesBadgeEl = document.getElementById('movesBadge');
 const comboBadgeEl = document.getElementById('comboBadge');
 const titleOverlay = document.getElementById('titleOverlay');
 const btnStartGame = document.getElementById('btnStartGame');
 const btnRestart = document.getElementById('btnRestart');
-const btnMute = document.getElementById('btnMute');
-const btnHint = document.getElementById('btnHint');
 const btnToggleDev = document.getElementById('btnToggleDev');
 const devBackdrop = document.getElementById('devBackdrop');
 const btnCloseDev = document.getElementById('btnCloseDev');
@@ -86,12 +107,10 @@ const customLevelStatusEl = document.getElementById('customLevelStatus');
 
 const modalOverlay = document.getElementById('modalOverlay');
 const modalBadge = document.getElementById('modalBadge');
-const modalStars = document.getElementById('modalStars');
 const modalTitle = document.getElementById('modalTitle');
 const modalDesc = document.getElementById('modalDesc');
 const modalStats = document.getElementById('modalStats');
 const btnModalRestart = document.getElementById('btnModalRestart');
-const btnModalNext = document.getElementById('btnModalNext');
 
 // Runtime State
 let levelsData = [];
@@ -99,7 +118,6 @@ let currentLevelIndex = 0;
 let currentLevelDef = null;
 let state = null;
 let layout = null;
-let levelStars = new Map(); // levelId -> best stars (1..3)
 let carPathInfo = new Map();
 
 // Animation & Atmospheric State
@@ -108,7 +126,6 @@ let lastFrameTime = 0;
 let uidCounter = 1;
 let matchGroupCounter = 1;
 let hoveredCarId = null;
-let hintCarId = null;
 let bumpAnim = null;
 let blockerFlash = null;
 let impactRing = null;
@@ -118,9 +135,6 @@ let drivingCars = [];
 let visualTray = [];
 let particles = [];
 let floatingTexts = [];
-let rainDrops = [];
-let rainRipples = [];
-let bgTraffic = [];
 let skidMarks = [];
 let shockwaves = [];
 let floorBanner = null;
@@ -129,10 +143,10 @@ let fireworkBurstsLeft = 0;
 let comboCount = 0;
 let comboTimer = 0;
 let bestCombo = 0;
-let rippleTimer = 0;
 let shakeIntensity = 0;
 let peakTrayUsed = 0;
 let endModalShown = false;
+let pendingWinTimer = null;
 
 async function init() {
   customLevelInput.value = SAMPLE_LEVEL_6_JSON;
@@ -177,53 +191,20 @@ function refreshCarPathCache() {
   }
 }
 
-function initRain(width, height) {
-  rainDrops = [];
-  const count = 24;
-  for (let i = 0; i < count; i++) {
-    rainDrops.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      speed: 220 + Math.random() * 140,
-      len: 10 + Math.random() * 9,
-    });
-  }
-
-  // Deep-below distant avenue traffic streaks moving across left/right/bottom streets
-  bgTraffic = [];
-  for (let i = 0; i < 10; i++) {
-    const vertical = i < 6;
-    const goPos = i % 2 === 0;
-    const speed = 42 + Math.random() * 48;
-    const laneX = i % 3 === 0 ? 12 + Math.random() * 20 : width - 12 - Math.random() * 20;
-    const laneY = i < 8 ? 14 + Math.random() * 22 : height - 14 - Math.random() * 20;
-    bgTraffic.push({
-      x: vertical ? laneX : Math.random() * width,
-      y: vertical ? Math.random() * height : laneY,
-      vx: vertical ? 0 : goPos ? speed : -speed,
-      vy: vertical ? (goPos ? speed : -speed) : 0,
-      len: 0.28 + Math.random() * 0.22,
-      headColor: goPos ? 'rgba(254, 240, 138, 0.55)' : 'rgba(255, 71, 87, 0.5)',
-    });
-  }
-}
-
 function renderLevelButtons() {
   levelSelectBar.innerHTML = '';
+  if (btnAnalyzeAll) {
+    btnAnalyzeAll.textContent = `Kiểm tra cả ${levelsData.length} màn`;
+  }
   levelsData.forEach((lvl, idx) => {
     const btn = document.createElement('button');
     btn.className = 'level-pill';
     if (idx === currentLevelIndex) btn.classList.add('active');
-    const earned = levelStars.get(lvl.id) || 0;
-    const starsHtml = [1, 2, 3]
-      .map((s) => `<span class="${s <= earned ? 's-on' : ''}">★</span>`)
-      .join('');
-    btn.innerHTML = `<span class="pill-code">T${lvl.id}</span><span class="pill-stars">${starsHtml}</span>`;
-    btn.setAttribute('aria-label', `Tầng ${lvl.id} - Màn ${lvl.id}`);
-    btn.title = lvl.name;
+    btn.textContent = String(lvl.id);
+    btn.setAttribute('aria-label', `Màn ${lvl.id}`);
+    btn.title = `Màn ${lvl.id}`;
     btn.addEventListener('click', () => {
       if (titleOverlay) titleOverlay.classList.add('hidden');
-      sound.playFloorBell();
       loadLevelByIndex(idx);
     });
     levelSelectBar.appendChild(btn);
@@ -237,12 +218,16 @@ function loadLevelByIndex(index) {
 }
 
 function loadLevelObject(levelDef, announceFloor = true) {
+  if (pendingWinTimer !== null) {
+    window.clearTimeout(pendingWinTimer);
+    pendingWinTimer = null;
+  }
+
   currentLevelDef = levelDef;
   state = createLevelState(levelDef);
   refreshCarPathCache();
 
   hoveredCarId = null;
-  hintCarId = null;
   bumpAnim = null;
   blockerFlash = null;
   impactRing = null;
@@ -252,7 +237,6 @@ function loadLevelObject(levelDef, announceFloor = true) {
   visualTray = [];
   particles = [];
   floatingTexts = [];
-  rainRipples = [];
   skidMarks = [];
   shockwaves = [];
   comboCount = 0;
@@ -265,14 +249,14 @@ function loadLevelObject(levelDef, announceFloor = true) {
 
   if (announceFloor) {
     floorBanner = {
-      floorTag: `TẦNG ${levelDef.id}`,
-      title: levelDef.name || `Màn ${levelDef.id}`,
+      floorTag: `MÀN ${levelDef.id}`,
+      title: `Màn ${levelDef.id}`,
       progress: 0,
     };
   }
 
   modalOverlay.classList.add('hidden');
-  levelTitleEl.textContent = levelDef.name || `Màn ${levelDef.id}`;
+  levelTitleEl.textContent = `Màn ${levelDef.id}`;
 
   recomputeLayout();
   updateHud();
@@ -291,8 +275,10 @@ function recomputeLayout() {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  layout = computeLayout(w, h, state.rows, state.cols, state.traySize);
-  if (rainDrops.length === 0) initRain(w, h);
+  const hasSideOrTopExit =
+    state.cars.some((c) => !c.removed && c.dir !== 'D') ||
+    state.tunnels.some((t) => t.dir !== 'D');
+  layout = computeLayout(w, h, state.rows, state.cols, state.traySize, hasSideOrTopExit);
   syncVisualTrayTargets(true);
 }
 
@@ -306,44 +292,15 @@ function updateHud() {
   const inTunnels = state.tunnels.reduce((s, t) => s + (t.queue.length - t.spawnedCount), 0);
   const remaining = activeBoard + inTunnels;
   const totalCars = countTotalCarsInLevel(currentLevelDef);
-  const clearedPct = totalCars > 0 ? Math.round(((totalCars - remaining) / totalCars) * 100) : 0;
-  // Count only cars that will actually remain in the tray (exclude popping & already-committed match-3 triples)
-  const effectiveTray = visualTray.filter((v) => !v.popping && !v.willClear).length;
 
-  if (progressFillEl) {
-    progressFillEl.style.width = `${clearedPct}%`;
-  }
-  carsLeftBadgeEl.textContent = `${remaining}/${totalCars} XE`;
-  movesBadgeEl.textContent = `${state.moves} BƯỚC`;
+  carsLeftBadgeEl.textContent = `${remaining}/${totalCars}`;
 
   if (comboBadgeEl) {
     if (comboCount >= 2 && comboTimer > 0) {
-      comboBadgeEl.textContent = comboCount >= 4 ? `BÙNG NỔ ×${comboCount}` : `COMBO ×${comboCount}`;
+      comboBadgeEl.textContent = `×${comboCount}`;
       comboBadgeEl.classList.remove('hidden');
     } else {
       comboBadgeEl.classList.add('hidden');
-    }
-  }
-
-  // Hộp đèn trạng thái bãi xe Việt Nam: TRỐNG -> ĐÔNG -> ĐẦY!
-  if (parkingSignEl) {
-    const codeEl = parkingSignEl.querySelector('.lamp-code');
-    const subEl = parkingSignEl.querySelector('.lamp-sub');
-    if (effectiveTray >= state.traySize - 1) {
-      if (codeEl) codeEl.textContent = '!';
-      if (subEl) subEl.textContent = 'ĐẦY!';
-      parkingSignEl.className = 'status-lamp full';
-      parkingSignEl.title = 'Cảnh báo: khay sắp đầy!';
-    } else if (effectiveTray >= Math.ceil(state.traySize * 0.55)) {
-      if (codeEl) codeEl.textContent = 'P';
-      if (subEl) subEl.textContent = 'ĐÔNG';
-      parkingSignEl.className = 'status-lamp busy';
-      parkingSignEl.title = 'Khay chờ đang đông';
-    } else {
-      if (codeEl) codeEl.textContent = 'P';
-      if (subEl) subEl.textContent = 'TRỐNG';
-      parkingSignEl.className = 'status-lamp vacant';
-      parkingSignEl.title = 'Khay chờ còn trống';
     }
   }
 }
@@ -389,10 +346,45 @@ function smoothCorners(rawPts, cornerRadius = 18) {
   return out;
 }
 
-function buildExitWaypoints(car, startRect, targetSlot) {
-  const inset = layout.roadMargin * 0.5;
+function buildExitWaypoints(car, startRect, targetSlot, exitPath = null) {
+  const roadMidY =
+    layout.boardY +
+    layout.boardH +
+    Math.min(20, (layout.trayY - (layout.boardY + layout.boardH)) * 0.48);
+
+  if (exitPath && exitPath.length > 0) {
+    const raw = [{ x: startRect.cx, y: startRect.cy }];
+    const pts = exitPath.map((cell) => ({
+      x: layout.boardX + (cell.col + 0.5) * layout.cellSize,
+      y: layout.boardY + (cell.row + 0.5) * layout.cellSize,
+    }));
+
+    // Keep only corner turns along the BFS path so straight runs stay crisp
+    for (let i = 1; i < pts.length; i++) {
+      const prev = raw[raw.length - 1];
+      const curr = pts[i];
+      const next = i + 1 < pts.length ? pts[i + 1] : { x: curr.x, y: roadMidY };
+      const dx1 = Math.sign(Math.round(curr.x - prev.x));
+      const dy1 = Math.sign(Math.round(curr.y - prev.y));
+      const dx2 = Math.sign(Math.round(next.x - curr.x));
+      const dy2 = Math.sign(Math.round(next.y - curr.y));
+      if (dx1 !== dx2 || dy1 !== dy2 || i === pts.length - 1) {
+        raw.push(curr);
+      }
+    }
+
+    const lastCell = pts[pts.length - 1];
+    raw.push({ x: lastCell.x, y: roadMidY });
+    if (Math.abs(lastCell.x - targetSlot.cx) > 6) {
+      raw.push({ x: targetSlot.cx, y: roadMidY });
+    }
+    raw.push({ x: targetSlot.cx, y: targetSlot.cy });
+    return smoothCorners(raw, Math.max(12, layout.cellSize * 0.28));
+  }
+
+  const inset = Math.max(14, layout.roadMargin * 0.5);
   const roadTop = layout.roadY + inset;
-  const roadBottom = layout.roadY + layout.roadH - inset;
+  const roadBottom = roadMidY;
   const roadLeft = layout.roadX + inset;
   const roadRight = layout.roadX + layout.roadW - inset;
   const funnelX = layout.boardX + layout.boardW / 2;
@@ -404,24 +396,24 @@ function buildExitWaypoints(car, startRect, targetSlot) {
     const sideX = startRect.cx <= funnelX ? roadLeft : roadRight;
     raw.push({ x: sideX, y: roadTop });
     raw.push({ x: sideX, y: roadBottom });
-    raw.push({ x: funnelX, y: roadBottom });
+    raw.push({ x: targetSlot.cx, y: roadBottom });
   } else if (car.dir === 'L') {
     raw.push({ x: roadLeft, y: startRect.cy });
     raw.push({ x: roadLeft, y: roadBottom });
-    raw.push({ x: funnelX, y: roadBottom });
+    raw.push({ x: targetSlot.cx, y: roadBottom });
   } else if (car.dir === 'R') {
     raw.push({ x: roadRight, y: startRect.cy });
     raw.push({ x: roadRight, y: roadBottom });
-    raw.push({ x: funnelX, y: roadBottom });
+    raw.push({ x: targetSlot.cx, y: roadBottom });
   } else {
     raw.push({ x: startRect.cx, y: roadBottom });
-    if (Math.abs(startRect.cx - funnelX) > 6) {
-      raw.push({ x: funnelX, y: roadBottom });
+    if (Math.abs(startRect.cx - targetSlot.cx) > 6) {
+      raw.push({ x: targetSlot.cx, y: roadBottom });
     }
   }
 
   raw.push({ x: targetSlot.cx, y: targetSlot.cy });
-  return smoothCorners(raw, Math.max(14, layout.roadMargin * 0.45));
+  return smoothCorners(raw, Math.max(14, layout.cellSize * 0.3));
 }
 
 function reserveVisualTraySlot(color) {
@@ -563,17 +555,17 @@ function spawnParticles(x, y, colorHex, count = 14, shape = 'circle') {
 
 function spawnTireSpray(x, y) {
   particles.push({
-    x: x + (Math.random() - 0.5) * 5,
-    y: y + (Math.random() - 0.5) * 5,
-    vx: (Math.random() - 0.5) * 18,
-    vy: (Math.random() - 0.5) * 18,
+    x: x + (Math.random() - 0.5) * 6,
+    y: y + (Math.random() - 0.5) * 6,
+    vx: (Math.random() - 0.5) * 20,
+    vy: -14 - Math.random() * 14,
     gravity: 0,
-    size: 2.6 + Math.random() * 2.2,
-    color: 'rgba(203, 213, 225, 0.55)',
+    size: 3.2 + Math.random() * 2.8,
+    color: 'rgba(255, 255, 255, 0.78)',
     shape: 'circle',
-    alpha: 0.55,
-    life: 0.22,
-    maxLife: 0.22,
+    alpha: 0.78,
+    life: 0.28,
+    maxLife: 0.28,
   });
 }
 
@@ -610,7 +602,6 @@ function handleCarTap(car) {
   const effectiveTrayCount = visualTray.filter((it) => !it.popping && !it.willClear).length;
   if (effectiveTrayCount >= state.traySize) {
     shakeIntensity = Math.max(shakeIntensity, 2.5);
-    sound.playBlockedHonk();
     return;
   }
 
@@ -630,16 +621,23 @@ function handleCarTap(car) {
       };
     }
     shakeIntensity = Math.max(shakeIntensity, 3);
-    sound.playBlockedHonk();
     return;
   }
 
   const result = applyMove(state, car.id);
   if (!result.ok) return;
 
+  const prevBlockedIds = new Set();
+  for (const [cid, info] of carPathInfo.entries()) {
+    if (info && !info.canExit) prevBlockedIds.add(cid);
+  }
+
   refreshCarPathCache();
-  hintCarId = null;
-  sound.playTapDrive();
+  for (const [cid, info] of carPathInfo.entries()) {
+    if (info && info.canExit && prevBlockedIds.has(cid) && !revealAnims.has(cid)) {
+      revealAnims.set(cid, { progress: 0 });
+    }
+  }
 
   const trayItem = reserveVisualTraySlot(car.color);
   // Peak tray tracks actual bays occupied (committed finisher merges into existing pair -> no extra slot!)
@@ -647,12 +645,14 @@ function handleCarTap(car) {
     + (trayItem.willClear ? 2 : 0);
   peakTrayUsed = Math.max(peakTrayUsed, Math.min(state.traySize, baysUsedNow));
 
-  const waypoints = buildExitWaypoints(car, startRect, {
-    cx: trayItem.targetX,
-    cy: trayItem.targetY,
-  });
+  const waypoints = buildExitWaypoints(
+    car,
+    startRect,
+    { cx: trayItem.targetX, cy: trayItem.targetY },
+    result.path ? result.path.exitPath : null
+  );
 
-  const carPad = Math.max(4, layout.cellSize * 0.1);
+  const carPad = Math.max(4, layout.cellSize * 0.11);
   drivingCars.push({
     uid: trayItem.uid,
     trayItem,
@@ -662,7 +662,7 @@ function handleCarTap(car) {
     x: startRect.cx,
     y: startRect.cy,
     angle: startRect.angle,
-    lengthPx: (car.length || 2) * layout.cellSize - carPad * 2,
+    lengthPx: (car.length || 1) * layout.cellSize - carPad * 2,
     widthPx: layout.cellSize - carPad * 2,
     scale: 1,
     speed: Math.max(700, layout.cellSize * 13.5),
@@ -684,7 +684,6 @@ function handleCarTap(car) {
   }
 
   if (result.revealedIds.length > 0) {
-    sound.playMysteryReveal();
     for (const rid of result.revealedIds) {
       revealAnims.set(rid, { progress: 0 });
       const rCar = state.cars.find((c) => c.id === rid);
@@ -723,8 +722,8 @@ function resolveVisualMatches() {
         it.popProgress = 0;
         midX += it.x;
         midY += it.y;
-        spawnParticles(it.x, it.y, pal.fill, 8, 'rect');
-        spawnParticles(it.x, it.y, '#fef08a', 6, 'circle');
+        spawnParticles(it.x, it.y, '#ffffff', 5, 'star');
+        spawnParticles(it.x, it.y, pal.light, 5, 'star');
       }
 
       comboCount = comboTimer > 0 ? comboCount + 1 : 1;
@@ -749,7 +748,6 @@ function resolveVisualMatches() {
         spawnFloatingText(cx, cy - 26, '+3 GHÉP!', '#fde68a', 15);
       }
       shakeIntensity = Math.max(shakeIntensity, comboCount >= 2 ? 3.2 : 2.2);
-      sound.playMatchClear(comboCount);
       didMatch = true;
     }
   }
@@ -767,50 +765,33 @@ function checkEndModal() {
 
   if (state.status === 'won') {
     endModalShown = true;
-    sound.playWin();
-
-    // Chấm 1-3 sao theo độ khéo giữ khay thoáng
-    let stars = 1;
-    if (peakTrayUsed <= state.traySize - 1) stars = 2;
-    if (peakTrayUsed <= Math.max(4, state.traySize - 2)) stars = 3;
-    if (currentLevelDef.id >= 4 && peakTrayUsed <= state.traySize - 1) stars = 3;
-
-    levelStars.set(currentLevelDef.id, Math.max(levelStars.get(currentLevelDef.id) || 0, stars));
-    renderLevelButtons();
-
-    fireworkBurstsLeft = 4;
-    fireworkTimer = 0.05;
 
     const hasNext = currentLevelIndex < levelsData.length - 1;
-    modalBadge.textContent = 'HOÀN THÀNH · THÔNG BÃI';
-    modalBadge.className = 'modal-badge win';
-    if (modalStars) {
-      modalStars.innerHTML = [1, 2, 3]
-        .map((n) => `<span class="star ${n <= stars ? 'lit' : ''}">★</span>`)
-        .join('');
-      modalStars.classList.remove('hidden');
+    if (hasNext) {
+      fireworkBurstsLeft = 2;
+      fireworkTimer = 0.04;
+      const nextIdx = currentLevelIndex + 1;
+      pendingWinTimer = window.setTimeout(() => {
+        pendingWinTimer = null;
+        loadLevelByIndex(nextIdx);
+      }, 720);
+    } else {
+      fireworkBurstsLeft = 4;
+      fireworkTimer = 0.04;
+      floorBanner = {
+        title: `Hoàn thành ${levelsData.length} màn!`,
+        progress: 0,
+        duration: 2.2,
+      };
     }
-    modalTitle.textContent = currentLevelDef.name;
-    modalDesc.textContent = hasNext
-      ? 'Bãi đỗ sân thượng đã thông thoáng hoàn toàn!'
-      : 'Bạn đã chinh phục tất cả các tầng đỗ xe!';
-    modalStats.innerHTML = `
-      <div class="tel-cell"><div class="tel-label">BƯỚC ĐI</div><div class="tel-val">${state.moves}</div></div>
-      <div class="tel-cell"><div class="tel-label">ĐỈNH KHAY</div><div class="tel-val">${peakTrayUsed}/${state.traySize}</div></div>
-      <div class="tel-cell"><div class="tel-label">MAX COMBO</div><div class="tel-val">×${Math.max(1, bestCombo)}</div></div>
-    `;
-    btnModalNext.classList.toggle('hidden', !hasNext);
-    modalOverlay.classList.remove('hidden');
   } else if (state.status === 'lost') {
     endModalShown = true;
-    sound.playLose();
 
     const activeBoard = state.cars.filter((c) => !c.removed).length;
     const inTunnels = state.tunnels.reduce((s, t) => s + (t.queue.length - t.spawnedCount), 0);
 
-    modalBadge.textContent = 'ĐẦY KHAY · CHƯA QUA';
+    modalBadge.textContent = 'CHƯA QUA MÀN';
     modalBadge.className = 'modal-badge lose';
-    if (modalStars) modalStars.classList.add('hidden');
     modalTitle.textContent =
       state.loseReason === 'deadlock' ? 'Bãi xe bị kẹt cứng!' : 'Khay chờ 7 ô đã đầy!';
     modalDesc.textContent =
@@ -822,7 +803,6 @@ function checkEndModal() {
       <div class="tel-cell"><div class="tel-label">Ô KHAY</div><div class="tel-val">${state.tray.length}/${state.traySize}</div></div>
       <div class="tel-cell"><div class="tel-label">XE CÒN</div><div class="tel-val">${activeBoard + inTunnels}</div></div>
     `;
-    btnModalNext.classList.add('hidden');
     modalOverlay.classList.remove('hidden');
   }
 }
@@ -845,16 +825,10 @@ function loop(now) {
       : { x: 0, y: 0 };
 
   if (state && layout) {
-    const onboardingCarId =
-      currentLevelDef && currentLevelDef.id === 1 && state.moves === 0 && state.cars[0]
-        ? state.cars[0].id
-        : null;
-
     renderGame(ctx, layout, {
       state,
       time: elapsedTime,
       hoveredCarId,
-      hintCarId,
       bumpAnim,
       blockerFlash,
       impactRing,
@@ -865,11 +839,7 @@ function loop(now) {
       particles,
       floatingTexts,
       shakeOffset,
-      onboardingCarId,
       carPathInfo,
-      rainDrops,
-      rainRipples,
-      bgTraffic,
       skidMarks,
       shockwaves,
       floorBanner,
@@ -896,7 +866,7 @@ function updateAnimations(dt) {
 
   // Floor arrival elevator banner
   if (floorBanner) {
-    floorBanner.progress += dt / 1.1;
+    floorBanner.progress += dt / (floorBanner.duration || 1.1);
     if (floorBanner.progress >= 1) floorBanner = null;
   }
 
@@ -916,19 +886,7 @@ function updateAnimations(dt) {
     }
   }
 
-  // Deep-below street traffic trails
-  if (layout) {
-    for (const tr of bgTraffic) {
-      tr.x += tr.vx * dt;
-      tr.y += tr.vy * dt;
-      if (tr.x > layout.canvasWidth + 45) tr.x = -45;
-      if (tr.x < -45) tr.x = layout.canvasWidth + 45;
-      if (tr.y > layout.canvasHeight + 45) tr.y = -45;
-      if (tr.y < -45) tr.y = layout.canvasHeight + 45;
-    }
-  }
-
-  // Fade wet drift tire skid trails & shockwave rings
+  // Fade tire skid trails & shockwave rings
   for (let i = skidMarks.length - 1; i >= 0; i--) {
     skidMarks[i].alpha -= dt * 1.35;
     if (skidMarks[i].alpha <= 0) skidMarks.splice(i, 1);
@@ -936,32 +894,6 @@ function updateAnimations(dt) {
   for (let i = shockwaves.length - 1; i >= 0; i--) {
     shockwaves[i].progress += dt / 0.36;
     if (shockwaves[i].progress >= 1) shockwaves.splice(i, 1);
-  }
-
-  // Sparse atmospheric raindrop streaks + wet concrete ripples
-  if (layout) {
-    for (const rd of rainDrops) {
-      rd.x -= 62 * dt;
-      rd.y += rd.speed * dt;
-      if (rd.y > layout.canvasHeight + 15 || rd.x < -15) {
-        rd.x = Math.random() * (layout.canvasWidth + 60);
-        rd.y = -15 - Math.random() * 40;
-      }
-    }
-
-    rippleTimer -= dt;
-    if (rippleTimer <= 0 && rainRipples.length < 5) {
-      rainRipples.push({
-        x: layout.boardX + Math.random() * layout.boardW,
-        y: layout.boardY + Math.random() * layout.boardH,
-        progress: 0,
-      });
-      rippleTimer = 0.35 + Math.random() * 0.45;
-    }
-    for (let i = rainRipples.length - 1; i >= 0; i--) {
-      rainRipples[i].progress += dt / 0.85;
-      if (rainRipples[i].progress >= 1) rainRipples.splice(i, 1);
-    }
   }
 
   if (bumpAnim) {
@@ -1027,8 +959,11 @@ function updateAnimations(dt) {
       } else {
         dc.x += (dx / dist) * remainingStep;
         dc.y += (dy / dist) * remainingStep;
-        const targetAngle = Math.atan2(dy, dx);
-        dc.angle = lerpAngle(dc.angle, targetAngle, Math.min(1, dt * 26));
+        const targetAngle =
+          dc.segIndex >= dc.waypoints.length - 2
+            ? Math.PI / 2
+            : Math.atan2(dy, dx);
+        dc.angle = lerpAngle(dc.angle, targetAngle, Math.min(1, dt * 24));
         remainingStep = 0;
       }
     }
@@ -1048,7 +983,10 @@ function updateAnimations(dt) {
     }
 
     if (dc.segIndex >= dc.waypoints.length - 2) {
-      dc.scale += (0.72 - dc.scale) * Math.min(1, dt * 15);
+      const targetScale = layout && layout.slots[0]
+        ? Math.min(1, (layout.slots[0].w * 0.84) / Math.max(20, dc.widthPx))
+        : 0.88;
+      dc.scale += (targetScale - dc.scale) * Math.min(1, dt * 15);
     }
 
     if (arrived) {
@@ -1057,8 +995,9 @@ function updateAnimations(dt) {
       dc.trayItem.y = dc.trayItem.targetY;
       dc.trayItem.scaleX = 0.84;
       dc.trayItem.scaleY = 1.2;
+      spawnTireSpray(dc.trayItem.x + 8, dc.trayItem.y - 16);
+      spawnTireSpray(dc.trayItem.x - 4, dc.trayItem.y - 18);
       drivingCars.splice(i, 1);
-      sound.playTrayLand();
       resolveVisualMatches();
       updateHud();
     }
@@ -1111,62 +1050,6 @@ function lerpAngle(a, b, t) {
   return a + diff * t;
 }
 
-function triggerSolverHint() {
-  if (!state || state.status !== 'playing') return;
-  const result = solveFromLiveState(state);
-  if (result.solvable && result.solutionPath.length > 0) {
-    hintCarId = result.solutionPath[0];
-    const car = state.cars.find((c) => c.id === hintCarId);
-    if (car && layout) {
-      const r = getCarRect(layout, car);
-      spawnFloatingText(r.cx, r.cy - 18, 'GỢI Ý!', '#fde68a');
-    }
-  } else {
-    spawnFloatingText(layout.canvasWidth / 2, layout.boardY + 22, 'Không còn lời giải — bấm Chơi lại!', '#fda4af');
-    sound.playBlockedHonk();
-  }
-}
-
-function solveFromLiveState(liveState) {
-  if (liveState.moves === 0 && currentLevelDef) {
-    return solveLevel(currentLevelDef);
-  }
-
-  const visited = new Set();
-  const queue = [{ s: liveState, path: [] }];
-  let steps = 0;
-
-  while (queue.length > 0 && steps < 15000) {
-    queue.sort((a, b) => a.s.tray.length - b.s.tray.length);
-    const { s, path } = queue.shift();
-    steps++;
-
-    const activeIds = s.cars.filter((c) => !c.removed).map((c) => c.id).sort();
-    const key = `${activeIds.join(',')}|${s.tunnels.map((t) => t.spawnedCount).join(',')}|${s.tray.slice().sort().join(',')}`;
-    if (visited.has(key)) continue;
-    visited.add(key);
-
-    for (const c of s.cars) {
-      if (c.removed) continue;
-      if (!checkCarPath(s, c.id).canExit) continue;
-
-      const cloned = {
-        ...s,
-        tunnels: s.tunnels.map((t) => ({ ...t })),
-        cars: s.cars.map((car) => ({ ...car })),
-        tray: s.tray.slice(),
-      };
-      const res = applyMove(cloned, c.id);
-      if (!res.ok) continue;
-      const nextPath = [...path, c.id];
-      if (cloned.status === 'won') return { solvable: true, solutionPath: nextPath };
-      if (cloned.status === 'playing') queue.push({ s: cloned, path: nextPath });
-    }
-  }
-
-  return { solvable: false, solutionPath: [] };
-}
-
 function renderSingleAnalysis(levelDef) {
   const res = analyzeLevel(levelDef, { trials: 200 });
   if (!res.valid) {
@@ -1183,7 +1066,7 @@ function renderSingleAnalysis(levelDef) {
   solverOutputEl.innerHTML = `
     <div class="solver-card">
       <div class="solver-head">
-        <strong>${levelDef.name}</strong>
+        <strong>${levelDef.name || `Màn ${levelDef.id}`}</strong>
         ${badge}
       </div>
       <div class="solver-grid">
@@ -1209,7 +1092,7 @@ function renderAllLevelsAnalysis() {
     const r = analyzeLevel(lvl, { trials: 200 });
     return `
       <tr>
-        <td>0${lvl.id}</td>
+        <td>${String(lvl.id).padStart(2, '0')}</td>
         <td>${lvl.rows}×${lvl.cols}</td>
         <td>${r.validation.stats?.totalCars ?? '-'}</td>
         <td>${r.solvable ? 'OK' : 'FAIL'}</td>
@@ -1272,10 +1155,9 @@ function bindEvents() {
   if (btnStartGame && titleOverlay) {
     btnStartGame.addEventListener('click', () => {
       titleOverlay.classList.add('hidden');
-      sound.playFloorBell();
       floorBanner = {
-        floorTag: `TẦNG ${currentLevelDef.id}`,
-        title: currentLevelDef.name || `Màn ${currentLevelDef.id}`,
+        floorTag: `MÀN ${currentLevelDef.id}`,
+        title: `Màn ${currentLevelDef.id}`,
         progress: 0,
       };
     });
@@ -1283,20 +1165,7 @@ function bindEvents() {
 
   btnRestart.addEventListener('click', () => loadLevelObject(currentLevelDef, false));
   btnModalRestart.addEventListener('click', () => loadLevelObject(currentLevelDef, false));
-  btnModalNext.addEventListener('click', () => {
-    if (currentLevelIndex < levelsData.length - 1) {
-      sound.playFloorBell();
-      loadLevelByIndex(currentLevelIndex + 1);
-    }
-  });
 
-  btnMute.addEventListener('click', () => {
-    const muted = sound.toggleMute();
-    btnMute.classList.toggle('muted', muted);
-    btnMute.setAttribute('aria-pressed', String(muted));
-  });
-
-  btnHint.addEventListener('click', triggerSolverHint);
   btnToggleDev.addEventListener('click', openDevDrawer);
   btnCloseDev.addEventListener('click', closeDevDrawer);
   devBackdrop.addEventListener('click', (e) => {
@@ -1353,7 +1222,6 @@ function bindEvents() {
   window.addEventListener('keydown', (e) => {
     if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
     if (e.key === 'r' || e.key === 'R') loadLevelObject(currentLevelDef, false);
-    if (e.key === 'h' || e.key === 'H') triggerSolverHint();
     if (e.key === 'Escape') closeDevDrawer();
   });
 }
