@@ -20,70 +20,6 @@ import {
 } from './renderer.js';
 import { loadAllSprites } from './sprites.js';
 
-const SAMPLE_LEVEL_6_JSON = JSON.stringify(
-  {
-    id: 6,
-    name: 'Màn 6',
-    concept: 'Màn nạp trực tiếp từ JSON (toàn bộ xe hướng xuống + mê cung đảo vỉa hè)',
-    hint: 'Thêm màn mới chỉ bằng JSON — không cần sửa code.',
-    rows: 6,
-    cols: 7,
-    traySize: 7,
-    obstacles: [
-      { id: 'o1', row: 0, col: 0 },
-      { id: 'o2', row: 0, col: 1 },
-      { id: 'o3', row: 0, col: 3 },
-      { id: 'o4', row: 0, col: 5 },
-      { id: 'o5', row: 0, col: 6 },
-      { id: 'o6', row: 3, col: 2 },
-      { id: 'o7', row: 3, col: 4 },
-      { id: 'o8', row: 5, col: 1 },
-      { id: 'o9', row: 5, col: 3 },
-      { id: 'o10', row: 5, col: 5 },
-    ],
-    tunnels: [
-      {
-        id: 't1',
-        row: 0,
-        col: 2,
-        dir: 'D',
-        queue: [
-          { color: 'orange', length: 1 },
-          { color: 'purple', length: 1 },
-        ],
-      },
-      {
-        id: 't2',
-        row: 0,
-        col: 4,
-        dir: 'D',
-        queue: [
-          { color: 'yellow', length: 1 },
-          { color: 'green', length: 1 },
-        ],
-      },
-    ],
-    cars: [
-      { id: 'c1',  row: 1, col: 1, dir: 'D', length: 1, color: 'red' },
-      { id: 'c2',  row: 1, col: 5, dir: 'D', length: 1, color: 'blue' },
-      { id: 'c3',  row: 2, col: 1, dir: 'D', length: 1, color: 'orange' },
-      { id: 'c4',  row: 2, col: 2, dir: 'D', length: 1, color: 'purple', mystery: true },
-      { id: 'c5',  row: 2, col: 3, dir: 'D', length: 1, color: 'green' },
-      { id: 'c6',  row: 2, col: 4, dir: 'D', length: 1, color: 'yellow' },
-      { id: 'c7',  row: 2, col: 5, dir: 'D', length: 1, color: 'red' },
-      { id: 'c8',  row: 3, col: 3, dir: 'D', length: 1, color: 'blue' },
-      { id: 'c9',  row: 4, col: 1, dir: 'D', length: 1, color: 'green' },
-      { id: 'c10', row: 4, col: 2, dir: 'D', length: 1, color: 'yellow' },
-      { id: 'c11', row: 4, col: 3, dir: 'D', length: 1, color: 'orange', mystery: true },
-      { id: 'c12', row: 4, col: 4, dir: 'D', length: 1, color: 'purple' },
-      { id: 'c13', row: 5, col: 2, dir: 'D', length: 1, color: 'red' },
-      { id: 'c14', row: 5, col: 4, dir: 'D', length: 1, color: 'blue' },
-    ],
-  },
-  null,
-  2
-);
-
 // DOM Elements
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -149,8 +85,6 @@ let endModalShown = false;
 let pendingWinTimer = null;
 
 async function init() {
-  customLevelInput.value = SAMPLE_LEVEL_6_JSON;
-
   try {
     const [resp] = await Promise.all([
       fetch('./data/levels.json', { cache: 'no-store' }),

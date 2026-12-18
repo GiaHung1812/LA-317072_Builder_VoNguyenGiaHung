@@ -118,7 +118,7 @@
    - **Luồng qua màn liền mạch:** Khi thắng màn, game bắn pháo hoa ngắn và **tự chuyển thẳng sang màn tiếp theo** (không bật hộp thoại chiến thắng gây ngắt nhịp); riêng màn cuối hiện thêm banner hoàn thành trên Canvas. Chỉ hiện hộp thoại (`modalOverlay`) khi **thua** (`tray_full` / `deadlock`) để người chơi bấm **Chơi lại**.
 3. **Dev Drawer (`Validator & State-Space Solver`):**
    - Phân tích màn hiện tại / cả 5 màn (`minMoves`, `minPeakTray`, `randomWinRate`, `solutionPath`).
-   - Ô dán JSON màn tùy chỉnh (mặc định có sẵn mẫu Màn 6) để **Kiểm chứng bằng Solver** và **Nạp & Chơi ngay** không cần sửa code.
+   - Ô dán JSON màn tùy chỉnh để **Kiểm chứng bằng Solver** và **Nạp & Chơi ngay** không cần sửa code.
 
 ---
 
